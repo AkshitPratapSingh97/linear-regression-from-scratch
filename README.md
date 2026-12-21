@@ -88,7 +88,7 @@ The program trains the model and prints its predicted target for the input value
 python main.py --iterations 3000
 python main.py --samples 200 --seed 7
 python main.py --samples 200 --iterations 2500 --predict 750
-``
+```
 
 - `--iterations`: number of gradient descent updates per experiment.
 - `--samples`: number of generated observations (minimum 20).
