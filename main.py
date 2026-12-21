@@ -112,7 +112,8 @@ def train_and_evaluate(X_train, X_test, y_train, y_test, iterations):
 def predict_value(value, model):
     """Predict a target for one new feature value."""
     scaled_value = (np.array([[value]], dtype=float) - model["mean"]) / model["std"]
-    return float(add_bias(scaled_value) @ model["weights"])
+    prediction = add_bias(scaled_value) @ model["weights"]
+    return float(prediction.item())
 
 
 def save_plots(results, X_test, y_test, model):
