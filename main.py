@@ -30,7 +30,9 @@ def get_metrics(y_true, y_pred):
     mse = mean_squared_error(y_true, y_pred)
     rmse = np.sqrt(mse)
     mae = np.mean(np.abs(y_true - y_pred))
-    return mse, rmse, mae
+    total_variation = np.sum((y_true - np.mean(y_true)) ** 2)
+    r2 = 1 - (np.sum((y_true - y_pred) ** 2) / total_variation)
+    return mse, rmse, mae, r2
 
 
 def main():
@@ -71,13 +73,14 @@ def main():
         for rate in learning_rates:
             weights, losses = gradient_descent(train_X, y_train, rate)
             predictions = test_X @ weights
-            mse, rmse, mae = get_metrics(y_test, predictions)
+            mse, rmse, mae, r2 = get_metrics(y_test, predictions)
 
             results[name][rate] = {
                 "losses": losses,
                 "mse": mse,
                 "rmse": rmse,
                 "mae": mae,
+                "r2": r2,
             }
 
             if losses[-1] < best_loss:
@@ -120,15 +123,26 @@ def main():
     plt.savefig("plots/regression_line.png", dpi=150)
     plt.close()
 
+    baseline_predictions = np.full_like(y_test, y_train.mean())
+    baseline_mse, baseline_rmse, baseline_mae, baseline_r2 = get_metrics(
+        y_test, baseline_predictions
+    )
+
+    print("\nTest-set baseline (predicting the training mean)")
+    print(f"MSE: {baseline_mse:.2f} | RMSE: {baseline_rmse:.2f} | "
+          f"MAE: {baseline_mae:.2f} | R2: {baseline_r2:.4f}")
+
     print("\nLearning rate comparison")
-    print("-" * 68)
-    print(f"{'Feature type':<14} {'Learning rate':<16} {'MSE':<12} {'RMSE':<12} {'MAE':<12}")
+    print("-" * 82)
+    print(f"{'Feature type':<14} {'Learning rate':<16} {'MSE':<12} "
+          f"{'RMSE':<12} {'MAE':<12} {'R2':<10}")
 
     for name in ["Unscaled", "Scaled"]:
         for rate, result in results[name].items():
             print(
                 f"{name:<14} {rate:<16g} {result['mse']:<12.2f} "
-                f"{result['rmse']:<12.2f} {result['mae']:<12.2f}"
+                f"{result['rmse']:<12.2f} {result['mae']:<12.2f} "
+                f"{result['r2']:<10.4f}"
             )
 
     print(f"\nBest scaled learning rate: {best_rate:g}")
